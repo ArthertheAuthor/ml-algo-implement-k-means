@@ -8,17 +8,18 @@ from sklearn.metrics import silhouette_score
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 import io, base64, traceback, warnings
 warnings.filterwarnings('ignore')
 
 app = Flask(__name__)
 CORS(app)
 
-COLORS = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9']
+# Crypto / Web3 Cyberpunk Palette
+COLORS = ['#00F0FF', '#8A2BE2', '#FF003C', '#00FF66', '#FFFF00', '#FF00FF', '#FF7F00', '#0088FF', '#FF1493', '#39FF14']
 
 def fig_to_b64(fig):
     buf = io.BytesIO()
+    # Save with the matching dark background
     fig.savefig(buf, format='png', bbox_inches='tight', dpi=130, facecolor=fig.get_facecolor())
     buf.seek(0)
     encoded = base64.b64encode(buf.read()).decode('utf-8')
@@ -26,17 +27,28 @@ def fig_to_b64(fig):
     return encoded
 
 def style_ax(ax, fig, title):
-    fig.patch.set_facecolor('#0f0f1a')
-    ax.set_facecolor('#0f0f1a')
-    ax.tick_params(colors='#aaa', labelsize=9)
-    ax.xaxis.label.set_color('#aaa')
-    ax.yaxis.label.set_color('#aaa')
-    ax.title.set_color('#e0e0ff')
+    # Match the dark surface of the frontend panels
+    panel_bg = '#0a0a0f'
+    text_muted = '#8A8A9E'
+    text_main = '#FFFFFF'
+    border_color = '#22222a'
+
+    fig.patch.set_facecolor(panel_bg)
+    ax.set_facecolor(panel_bg)
+    
+    ax.tick_params(colors=text_muted, labelsize=9)
+    ax.xaxis.label.set_color(text_muted)
+    ax.yaxis.label.set_color(text_muted)
+    
+    ax.title.set_color(text_main)
     ax.title.set_fontsize(12)
-    ax.spines['bottom'].set_color('#333')
-    ax.spines['left'].set_color('#333')
+    ax.title.set_fontweight('bold')
+    
+    ax.spines['bottom'].set_color(border_color)
+    ax.spines['left'].set_color(border_color)
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
+    
     ax.set_title(title)
 
 @app.route('/analyze', methods=['POST'])
@@ -118,32 +130,33 @@ def analyze():
             for i in range(k)
         }
 
-        # Cluster assignments sample
+        # Cluster assignments sample (Keeping 'Cluster' key for frontend parsing compatibility)
         labeled_df = numeric_df.copy()
         labeled_df['Cluster'] = labels
         results['sample'] = labeled_df.head(20).to_dict(orient='records')
 
         images = {}
+        legend_params = {'facecolor': '#030305', 'edgecolor': '#22222a', 'labelcolor': '#8A8A9E'}
 
         # 1. Elbow plot
         fig, ax = plt.subplots(figsize=(6, 3.5))
-        ax.plot(k_range, inertias, 'o-', color='#4ECDC4', linewidth=2, markersize=6)
+        ax.plot(k_range, inertias, 'o-', color='#00F0FF', linewidth=2, markersize=6)
         if auto_k or True:
-            ax.axvline(x=k, color='#FF6B6B', linestyle='--', alpha=0.8, label=f'k={k}')
-            ax.legend(facecolor='#1a1a2e', edgecolor='#333', labelcolor='#ccc')
-        ax.set_xlabel('Number of Clusters (k)')
+            ax.axvline(x=k, color='#FF003C', linestyle='--', alpha=0.8, label=f'k={k}')
+            ax.legend(**legend_params)
+        ax.set_xlabel('Number of Nodes (k)')
         ax.set_ylabel('Inertia')
-        style_ax(ax, fig, 'Elbow Method')
+        style_ax(ax, fig, 'Elbow Metric')
         images['elbow'] = fig_to_b64(fig)
 
         # 2. Silhouette plot
         fig, ax = plt.subplots(figsize=(6, 3.5))
-        ax.plot(k_range, sil_scores, 's-', color='#96CEB4', linewidth=2, markersize=6)
-        ax.axvline(x=k, color='#FF6B6B', linestyle='--', alpha=0.8, label=f'k={k}')
-        ax.legend(facecolor='#1a1a2e', edgecolor='#333', labelcolor='#ccc')
-        ax.set_xlabel('Number of Clusters (k)')
+        ax.plot(k_range, sil_scores, 's-', color='#8A2BE2', linewidth=2, markersize=6)
+        ax.axvline(x=k, color='#FF003C', linestyle='--', alpha=0.8, label=f'k={k}')
+        ax.legend(**legend_params)
+        ax.set_xlabel('Number of Nodes (k)')
         ax.set_ylabel('Silhouette Score')
-        style_ax(ax, fig, 'Silhouette Score vs k')
+        style_ax(ax, fig, 'Silhouette Distribution')
         images['silhouette'] = fig_to_b64(fig)
 
         # 3. Scatter (first 2 features)
@@ -152,29 +165,31 @@ def analyze():
             for ci in range(k):
                 mask = labels == ci
                 ax.scatter(X[mask, 0], X[mask, 1],
-                           c=COLORS[ci % len(COLORS)], label=f'Cluster {ci}',
+                           c=COLORS[ci % len(COLORS)], label=f'Node {ci}',
                            alpha=0.75, s=45, edgecolors='none')
             # centroids in original scale
             ax.scatter(centroids_orig[:, 0], centroids_orig[:, 1],
-                       c='white', marker='X', s=180, zorder=5, edgecolors='#333', linewidths=0.8, label='Centroids')
+                       c='#FFFFFF', marker='X', s=180, zorder=5, edgecolors='#000000', linewidths=1.5, label='Centroids')
             ax.set_xlabel(feature_names[0])
             ax.set_ylabel(feature_names[1])
-            ax.legend(facecolor='#1a1a2e', edgecolor='#333', labelcolor='#ccc', fontsize=8)
-            style_ax(ax, fig, f'Clusters ({feature_names[0]} vs {feature_names[1]})')
+            legend_params_scatter = legend_params.copy()
+            legend_params_scatter['fontsize'] = 8
+            ax.legend(**legend_params_scatter)
+            style_ax(ax, fig, f'Vector Scatter ({feature_names[0]} vs {feature_names[1]})')
             images['scatter'] = fig_to_b64(fig)
 
         # 4. Cluster size bar chart
         fig, ax = plt.subplots(figsize=(5, 3.5))
         bar_colors = [COLORS[i % len(COLORS)] for i in range(k)]
-        bars = ax.bar([f'C{i}' for i in range(k)],
+        bars = ax.bar([f'N{i}' for i in range(k)],
                       [results['cluster_sizes'][i] for i in range(k)],
                       color=bar_colors, edgecolor='none', width=0.6)
         for bar, val in zip(bars, [results['cluster_sizes'][i] for i in range(k)]):
-            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.3,
-                    str(val), ha='center', va='bottom', color='#ccc', fontsize=9)
-        ax.set_xlabel('Cluster')
-        ax.set_ylabel('Data Points')
-        style_ax(ax, fig, 'Cluster Sizes')
+            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + (max(counts)*0.02),
+                    str(val), ha='center', va='bottom', color='#FFFFFF', fontsize=9, fontweight='bold')
+        ax.set_xlabel('Node')
+        ax.set_ylabel('Data Points Volume')
+        style_ax(ax, fig, 'Node Volume Distribution')
         images['bar'] = fig_to_b64(fig)
 
         results['images'] = images
@@ -186,7 +201,6 @@ def analyze():
 @app.route('/predict', methods=['POST'])
 def predict():
     try:
-        # Simple predict endpoint - not persisting model state in this lite version
         return jsonify({'message': 'Re-upload your dataset and use the main /analyze endpoint.'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500

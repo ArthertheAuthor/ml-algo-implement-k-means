@@ -3,59 +3,65 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>KMeans Studio</title>
+<title>KMeans Studio | Analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #080810;
-    --surface: #0f0f1e;
-    --surface2: #161628;
-    --border: #1e1e3a;
-    --accent: #4ECDC4;
-    --accent2: #FF6B6B;
-    --accent3: #96CEB4;
-    --text: #e0e0f0;
-    --muted: #6b6b8a;
-    --mono: 'Space Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
+    --bg-dark: #030305;
+    --bg-grad: radial-gradient(circle at 50% 0%, #11111a 0%, #030305 100%);
+    --surface: rgba(15, 15, 22, 0.65);
+    --surface-hover: rgba(25, 25, 35, 0.8);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(0, 240, 255, 0.3);
+    --accent: #00F0FF;
+    --accent-alt: #8A2BE2;
+    --text-main: #FFFFFF;
+    --text-muted: #8A8A9E;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --glass-blur: blur(16px);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg-dark);
+    background-image: var(--bg-grad);
+    color: var(--text-main);
     font-family: var(--sans);
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Grid background */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     background-image:
-      linear-gradient(rgba(78,205,196,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(78,205,196,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 30px 30px;
     pointer-events: none;
     z-index: 0;
   }
 
   .container {
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
     position: relative;
     z-index: 1;
   }
 
-  /* Header */
   header {
-    padding: 32px 0 20px;
+    padding: 24px 0;
     border-bottom: 1px solid var(--border);
+    background: rgba(3, 3, 5, 0.8);
+    backdrop-filter: var(--glass-blur);
+    position: sticky;
+    top: 0;
+    z-index: 100;
   }
 
   .header-inner {
@@ -65,102 +71,106 @@
   }
 
   .logo {
-    width: 42px;
-    height: 42px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 10px;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+    border-radius: 8px;
     display: grid;
     place-items: center;
     font-family: var(--mono);
     font-size: 18px;
     font-weight: 700;
-    color: #080810;
-    flex-shrink: 0;
+    color: #000;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
   }
 
   .header-text h1 {
-    font-family: var(--mono);
-    font-size: 22px;
-    font-weight: 700;
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 600;
     letter-spacing: -0.5px;
-    color: var(--text);
   }
 
   .header-text p {
     font-size: 13px;
-    color: var(--muted);
-    margin-top: 2px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    margin-top: 4px;
   }
 
   .badge {
     margin-left: auto;
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 11px;
     color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 3px 8px;
+    border: 1px solid var(--border-glow);
+    background: rgba(0, 240, 255, 0.05);
+    padding: 4px 10px;
     border-radius: 4px;
     letter-spacing: 1px;
+    text-transform: uppercase;
   }
 
-  /* Layout */
   .main {
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding: 24px 0 48px;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    padding: 32px 0 64px;
   }
 
-  /* Panel */
   .panel {
     background: var(--surface);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   }
 
   .panel-header {
-    padding: 14px 18px;
+    padding: 16px 20px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .panel-header .dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
   }
 
   .panel-header span {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-main);
     text-transform: uppercase;
   }
 
   .panel-body {
-    padding: 18px;
+    padding: 20px;
   }
 
-  /* Upload area */
   .upload-zone {
-    border: 2px dashed var(--border);
-    border-radius: 10px;
-    padding: 32px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 40px 20px;
     text-align: center;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
     position: relative;
-    background: var(--surface2);
+    background: rgba(0, 0, 0, 0.2);
   }
 
   .upload-zone:hover, .upload-zone.dragover {
     border-color: var(--accent);
-    background: rgba(78,205,196,0.04);
+    background: rgba(0, 240, 255, 0.05);
+    box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.05);
   }
 
   .upload-zone input {
@@ -173,33 +183,49 @@
   }
 
   .upload-icon {
-    font-size: 28px;
-    margin-bottom: 10px;
-    display: block;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  
+  .upload-icon svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1.5;
+    transition: stroke 0.3s;
+  }
+
+  .upload-zone:hover .upload-icon svg {
+    stroke: var(--accent);
   }
 
   .upload-zone p {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.5;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
   }
 
   .upload-zone strong {
-    color: var(--accent);
+    color: var(--text-main);
     font-weight: 500;
   }
 
   .file-name {
-    margin-top: 10px;
+    margin-top: 16px;
     font-family: var(--mono);
-    font-size: 11px;
-    color: var(--accent3);
+    font-size: 12px;
+    color: var(--accent);
     display: none;
+    background: rgba(0, 240, 255, 0.1);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-glow);
   }
 
-  /* Form controls */
   .form-group {
-    margin-top: 16px;
+    margin-top: 20px;
   }
 
   .form-label {
@@ -207,62 +233,68 @@
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 6px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
     font-family: var(--mono);
-    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
   }
 
   .form-label .val {
-    color: var(--accent);
+    color: var(--text-main);
     font-weight: 700;
+    background: rgba(255,255,255,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
   }
 
   input[type=range] {
     width: 100%;
     appearance: none;
-    height: 4px;
-    border-radius: 2px;
+    height: 2px;
     background: var(--border);
     outline: none;
+    border-radius: 2px;
   }
 
   input[type=range]::-webkit-slider-thumb {
     appearance: none;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: var(--accent);
     cursor: pointer;
-    box-shadow: 0 0 8px rgba(78,205,196,0.4);
+    border: 2px solid #000;
+    box-shadow: 0 0 10px var(--accent);
   }
 
   .toggle-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 0;
+    padding: 14px 0;
     border-bottom: 1px solid var(--border);
   }
 
   .toggle-row:last-child { border-bottom: none; }
 
   .toggle-label {
-    font-size: 12.5px;
-    color: var(--text);
+    font-size: 13px;
+    color: var(--text-main);
   }
 
   .toggle-label small {
     display: block;
     font-size: 11px;
-    color: var(--muted);
-    margin-top: 1px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-family: var(--mono);
   }
 
   .toggle {
     position: relative;
-    width: 36px;
-    height: 20px;
+    width: 40px;
+    height: 22px;
     flex-shrink: 0;
   }
 
@@ -271,10 +303,11 @@
   .slider-track {
     position: absolute;
     inset: 0;
-    background: var(--border);
-    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: 0.3s;
+    border: 1px solid var(--border);
   }
 
   .slider-track::before {
@@ -282,153 +315,186 @@
     position: absolute;
     width: 14px;
     height: 14px;
-    background: #555;
+    background: var(--text-muted);
     border-radius: 50%;
     top: 3px;
-    left: 3px;
-    transition: 0.2s;
+    left: 4px;
+    transition: 0.3s;
   }
 
-  .toggle input:checked + .slider-track { background: rgba(78,205,196,0.3); }
+  .toggle input:checked + .slider-track { 
+    background: rgba(0, 240, 255, 0.15); 
+    border-color: var(--border-glow);
+  }
   .toggle input:checked + .slider-track::before {
     background: var(--accent);
     transform: translateX(16px);
+    box-shadow: 0 0 8px var(--accent);
   }
 
-  /* Analyze button */
   .btn-analyze {
     width: 100%;
-    margin-top: 20px;
-    padding: 13px;
-    background: linear-gradient(135deg, var(--accent), #3ab5ad);
-    color: #080810;
+    margin-top: 24px;
+    padding: 16px;
+    background: linear-gradient(90deg, var(--accent), #0099FF);
+    color: #000;
     border: none;
     border-radius: 8px;
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
     text-transform: uppercase;
+    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.2);
   }
 
   .btn-analyze:hover {
+    box-shadow: 0 6px 25px rgba(0, 240, 255, 0.4);
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(78,205,196,0.3);
   }
 
-  .btn-analyze:active { transform: translateY(0); }
-  .btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-analyze:disabled { 
+    background: var(--border);
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: not-allowed; 
+    transform: none; 
+  }
 
-  /* Right panel */
   .right-col {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
   }
 
-  /* State: empty */
   .empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 80px 20px;
+    padding: 100px 20px;
     text-align: center;
   }
 
   .empty-state .glyph {
-    font-size: 48px;
-    margin-bottom: 16px;
-    opacity: 0.3;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 24px;
+    background: rgba(255,255,255,0.02);
+    transform: rotate(45deg);
+  }
+  
+  .empty-state .glyph::after {
+    content: '';
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--text-muted);
+    transform: rotate(-45deg);
   }
 
   .empty-state p {
-    color: var(--muted);
-    font-size: 14px;
+    color: var(--text-muted);
+    font-size: 15px;
     line-height: 1.6;
   }
 
-  /* Loading */
   .loader {
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 80px 20px;
+    padding: 100px 20px;
   }
 
   .spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--border);
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--border);
     border-top-color: var(--accent);
+    border-right-color: var(--accent-alt);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-bottom: 16px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 24px;
   }
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
   .loader p {
     font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 1px;
-    animation: pulse 1.5s ease-in-out infinite;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
   }
 
-  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  @keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
 
-  /* Stats row */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: 16px;
   }
 
   .stat-card {
-    background: var(--surface2);
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
   }
 
   .stat-card .stat-label {
     font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
     text-transform: uppercase;
   }
 
   .stat-card .stat-value {
-    font-family: var(--mono);
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--accent);
-    margin-top: 4px;
+    font-family: var(--sans);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-top: 8px;
     line-height: 1;
   }
 
   .stat-card .stat-sub {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 6px;
+    font-family: var(--mono);
   }
 
-  /* Charts grid */
   .charts-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 16px;
   }
 
   .chart-card {
     background: var(--surface);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
   }
 
@@ -437,38 +503,38 @@
   }
 
   .chart-label {
-    padding: 10px 14px;
+    padding: 14px 20px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--text-main);
     text-transform: uppercase;
     border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
   }
 
   .chart-card img {
     width: 100%;
     display: block;
-    background: #0f0f1a;
+    background: transparent;
   }
 
-  /* Cluster pills */
   .cluster-sizes {
     display: flex;
-    gap: 8px;
+    gap: 12px;
     flex-wrap: wrap;
-    padding: 14px 16px;
+    padding: 20px;
   }
 
   .cluster-pill {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 20px;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 6px;
     font-family: var(--mono);
-    font-size: 11px;
-    background: var(--surface2);
+    font-size: 12px;
+    background: rgba(255,255,255,0.03);
     border: 1px solid var(--border);
   }
 
@@ -478,93 +544,70 @@
     border-radius: 50%;
   }
 
-  /* Centroid table */
-  .centroid-table {
+  .centroid-table, .preview-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
   }
 
-  .centroid-table th {
+  .centroid-table th, .preview-table th {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 1px;
-    color: var(--muted);
+    color: var(--text-muted);
     text-transform: uppercase;
     text-align: left;
-    padding: 8px 12px;
+    padding: 12px 20px;
     border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
   }
 
-  .centroid-table td {
-    padding: 7px 12px;
-    border-bottom: 1px solid rgba(30,30,58,0.5);
+  .centroid-table td, .preview-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
     font-family: var(--mono);
-    font-size: 11px;
   }
 
-  .centroid-table tr:last-child td { border-bottom: none; }
-  .centroid-table td:first-child { color: var(--accent); }
+  .centroid-table tr:last-child td, .preview-table tr:last-child td { 
+    border-bottom: none; 
+  }
+  
+  .centroid-table tr:hover td, .preview-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
 
-  /* Data preview table */
   .preview-wrap {
     overflow-x: auto;
-    max-height: 220px;
+    max-height: 300px;
     overflow-y: auto;
   }
-
-  .preview-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11.5px;
-  }
-
+  
   .preview-table th {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
-    text-align: left;
-    padding: 6px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface2);
     position: sticky;
     top: 0;
-    letter-spacing: 0.5px;
+    z-index: 10;
   }
 
-  .preview-table td {
-    padding: 5px 12px;
-    border-bottom: 1px solid rgba(30,30,58,0.4);
-    font-family: var(--mono);
-    font-size: 11px;
-  }
-
-  .preview-table tr:last-child td { border-bottom: none; }
-
-  .preview-table td.cluster-cell {
-    font-weight: 700;
-  }
-
-  /* Error */
   .error-box {
-    background: rgba(255,107,107,0.08);
-    border: 1px solid rgba(255,107,107,0.3);
-    border-radius: 8px;
-    padding: 14px 16px;
+    background: rgba(255, 60, 60, 0.1);
+    border: 1px solid rgba(255, 60, 60, 0.3);
+    border-left: 4px solid #FF3C3C;
+    border-radius: 6px;
+    padding: 16px;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--accent2);
+    color: #FF3C3C;
     line-height: 1.5;
     display: none;
+    margin-top: 16px;
   }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: var(--surface); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .main { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .charts-grid { grid-template-columns: 1fr; }
@@ -576,12 +619,12 @@
 <header>
   <div class="container">
     <div class="header-inner">
-      <div class="logo">K∑</div>
+      <div class="logo">K</div>
       <div class="header-text">
-        <h1>KMeans Studio</h1>
-        <p>Upload your dataset · Cluster · Visualize · Analyze</p>
+        <h1>KMeans Analytics</h1>
+        <p>Decentralized Data Clustering Protocol</p>
       </div>
-      <div class="badge">BETA v1.0</div>
+      <div class="badge">MAINNET v1.0</div>
     </div>
   </div>
 </header>
@@ -589,26 +632,31 @@
 <div class="container">
   <div class="main">
 
-    <!-- LEFT: Controls -->
     <div class="left-col">
       <div class="panel">
         <div class="panel-header">
           <div class="dot"></div>
-          <span>Dataset</span>
+          <span>Dataset Input</span>
         </div>
         <div class="panel-body">
           <div class="upload-zone" id="uploadZone">
             <input type="file" id="fileInput" accept=".csv,.xlsx,.xls"/>
-            <span class="upload-icon">📂</span>
-            <p><strong>Drop your file here</strong><br>or click to browse<br><br>CSV · XLSX · XLS</p>
+            <div class="upload-icon">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <p><strong>Drag & Drop</strong><br>or click to browse<br><br><span style="font-family:var(--mono); font-size:11px;">CSV | XLSX | XLS</span></p>
             <div class="file-name" id="fileName"></div>
           </div>
         </div>
       </div>
 
-      <div class="panel" style="margin-top:16px">
+      <div class="panel" style="margin-top:24px">
         <div class="panel-header">
-          <div class="dot" style="background:var(--accent2)"></div>
+          <div class="dot" style="background:var(--accent-alt); box-shadow: 0 0 8px var(--accent-alt);"></div>
           <span>Parameters</span>
         </div>
         <div class="panel-body">
@@ -616,8 +664,8 @@
           <div id="autoKSection">
             <div class="toggle-row">
               <div class="toggle-label">
-                Auto-select k
-                <small>Best silhouette score</small>
+                Auto-Optimize (k)
+                <small>Maximize silhouette score</small>
               </div>
               <label class="toggle">
                 <input type="checkbox" id="autoK"/>
@@ -628,7 +676,7 @@
 
           <div class="form-group" id="kSliderGroup">
             <div class="form-label">
-              Number of Clusters (k)
+              Manual Clusters (k)
               <span class="val" id="kVal">3</span>
             </div>
             <input type="range" id="kSlider" min="2" max="10" value="3"/>
@@ -636,16 +684,16 @@
 
           <div class="form-group">
             <div class="form-label">
-              Max k to evaluate
+              Max Evaluation Limit
               <span class="val" id="maxKVal">8</span>
             </div>
             <input type="range" id="maxKSlider" min="3" max="15" value="8"/>
           </div>
 
-          <div style="margin-top:14px">
+          <div style="margin-top:20px">
             <div class="toggle-row">
               <div class="toggle-label">
-                Standardize features
+                Standardize Protocol
                 <small>Zero mean, unit variance</small>
               </div>
               <label class="toggle">
@@ -658,63 +706,56 @@
           <div class="error-box" id="errorBox"></div>
 
           <button class="btn-analyze" id="analyzeBtn" disabled>
-            ▶ &nbsp;Run Clustering
+            Execute Protocol
           </button>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT: Results -->
     <div class="right-col" id="rightCol">
 
       <div class="panel" id="emptyPanel">
         <div class="empty-state">
-          <div class="glyph">⬡</div>
-          <p>Upload a CSV or Excel file<br>and click <strong style="color:var(--accent)">Run Clustering</strong><br>to see results here.</p>
+          <div class="glyph"></div>
+          <p>Initialize a dataset block to begin.<br>Select <strong style="color:var(--text-main)">Execute Protocol</strong> to compute clusters.</p>
         </div>
       </div>
 
       <div class="panel" id="loaderPanel" style="display:none">
         <div class="loader" style="display:flex">
           <div class="spinner"></div>
-          <p>CLUSTERING YOUR DATA...</p>
+          <p>Computing Hashes...</p>
         </div>
       </div>
 
-      <!-- Results (hidden until done) -->
-      <div id="resultsContainer" style="display:none">
+      <div id="resultsContainer" style="display:none; display:flex; flex-direction:column; gap:24px;">
 
-        <!-- Stats -->
         <div class="stats-grid" id="statsGrid"></div>
 
-        <!-- Cluster pills -->
         <div class="panel">
           <div class="panel-header">
-            <div class="dot" style="background:var(--accent3)"></div>
-            <span>Cluster Distribution</span>
+            <div class="dot" style="background:#00F0FF; box-shadow: 0 0 8px #00F0FF;"></div>
+            <span>Node Distribution</span>
           </div>
           <div class="cluster-sizes" id="clusterSizes"></div>
         </div>
 
-        <!-- Charts -->
         <div class="charts-grid" id="chartsGrid"></div>
 
-        <!-- Centroids table -->
         <div class="panel" id="centroidPanel">
           <div class="panel-header">
-            <div class="dot" style="background:#FFEAA7"></div>
-            <span>Cluster Centroids (Original Scale)</span>
+            <div class="dot" style="background:#8A2BE2; box-shadow: 0 0 8px #8A2BE2;"></div>
+            <span>Centroid Vectors</span>
           </div>
           <div class="panel-body" style="padding:0; overflow-x:auto">
             <table class="centroid-table" id="centroidTable"></table>
           </div>
         </div>
 
-        <!-- Data preview -->
         <div class="panel">
           <div class="panel-header">
-            <div class="dot" style="background:#DDA0DD"></div>
-            <span>Data Preview (first 20 rows)</span>
+            <div class="dot" style="background:#FFFFFF; box-shadow: 0 0 8px #FFFFFF;"></div>
+            <span>Ledger Preview (Head)</span>
           </div>
           <div class="preview-wrap">
             <table class="preview-table" id="previewTable"></table>
@@ -727,11 +768,11 @@
 </div>
 
 <script>
-const COLORS = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9'];
+// Cyberpunk / Crypto Palette mapping for clusters
+const COLORS = ['#00F0FF', '#8A2BE2', '#FF003C', '#00FF66', '#FFFF00', '#FF00FF', '#FF7F00', '#0088FF', '#FF1493', '#39FF14'];
 
 const API = 'http://localhost:5050';
 
-// UI refs
 const fileInput = document.getElementById('fileInput');
 const uploadZone = document.getElementById('uploadZone');
 const fileName = document.getElementById('fileName');
@@ -746,7 +787,6 @@ const errorBox = document.getElementById('errorBox');
 
 let selectedFile = null;
 
-// Drag drop
 uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
 uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
 uploadZone.addEventListener('drop', e => {
@@ -762,8 +802,8 @@ fileInput.addEventListener('change', () => {
 
 function handleFile(f) {
   selectedFile = f;
-  fileName.textContent = '📄 ' + f.name;
-  fileName.style.display = 'block';
+  fileName.textContent = 'File: ' + f.name;
+  fileName.style.display = 'inline-block';
   analyzeBtn.disabled = false;
   hideError();
 }
@@ -782,7 +822,7 @@ autoK.addEventListener('change', () => {
 analyzeBtn.addEventListener('click', runAnalysis);
 
 function showError(msg) {
-  errorBox.textContent = '⚠ ' + msg;
+  errorBox.textContent = 'Error: ' + msg;
   errorBox.style.display = 'block';
 }
 function hideError() { errorBox.style.display = 'none'; }
@@ -795,7 +835,7 @@ function showLoader() {
 
 function showResults() {
   document.getElementById('loaderPanel').style.display = 'none';
-  document.getElementById('resultsContainer').style.display = 'contents';
+  document.getElementById('resultsContainer').style.display = 'flex';
 }
 
 async function runAnalysis() {
@@ -828,20 +868,19 @@ async function runAnalysis() {
   } catch(e) {
     document.getElementById('loaderPanel').style.display = 'none';
     document.getElementById('emptyPanel').style.display = 'block';
-    showError('Could not connect to backend. Make sure app.py is running on port 5050.');
+    showError('Connection refused. Verify local node is running on port 5050.');
   }
   analyzeBtn.disabled = false;
 }
 
 function renderResults(d) {
-  // Stats
   const statsGrid = document.getElementById('statsGrid');
   statsGrid.innerHTML = '';
   const stats = [
-    { label: 'Clusters', value: d.selected_k, sub: 'k selected' },
-    { label: 'Rows', value: d.rows, sub: 'data points' },
-    { label: 'Silhouette', value: d.silhouette_score, sub: 'higher = better' },
-    { label: 'Inertia', value: d.inertia > 999 ? d.inertia.toExponential(2) : d.inertia, sub: 'within-cluster SS' },
+    { label: 'Active Clusters', value: d.selected_k, sub: 'k parameter' },
+    { label: 'Total Rows', value: d.rows, sub: 'data blocks' },
+    { label: 'Silhouette', value: d.silhouette_score, sub: 'cohesion metric' },
+    { label: 'Inertia', value: d.inertia > 999 ? d.inertia.toExponential(2) : d.inertia, sub: 'variance score' },
   ];
   stats.forEach(s => {
     statsGrid.innerHTML += `<div class="stat-card">
@@ -851,27 +890,25 @@ function renderResults(d) {
     </div>`;
   });
 
-  // Cluster pills
   const cs = document.getElementById('clusterSizes');
   cs.innerHTML = '';
   for (let i = 0; i < d.selected_k; i++) {
     const count = d.cluster_sizes[i] || 0;
     const pct = ((count / d.rows) * 100).toFixed(1);
     cs.innerHTML += `<div class="cluster-pill">
-      <div class="dot" style="background:${COLORS[i % COLORS.length]}"></div>
-      Cluster ${i}: <strong>${count}</strong> <span style="color:var(--muted)">(${pct}%)</span>
+      <div class="dot" style="background:${COLORS[i % COLORS.length]}; box-shadow: 0 0 6px ${COLORS[i % COLORS.length]}"></div>
+      Node ${i}: <strong style="color:var(--text-main)">${count}</strong> <span style="color:var(--text-muted)">(${pct}%)</span>
     </div>`;
   }
 
-  // Charts
   const cg = document.getElementById('chartsGrid');
   cg.innerHTML = '';
 
   const chartDefs = [
-    { key: 'elbow', label: 'ELBOW METHOD' },
-    { key: 'silhouette', label: 'SILHOUETTE SCORE' },
-    { key: 'scatter', label: 'CLUSTER SCATTER PLOT' },
-    { key: 'bar', label: 'CLUSTER SIZES' },
+    { key: 'elbow', label: 'ELBOW METRIC' },
+    { key: 'silhouette', label: 'SILHOUETTE DISTRIBUTION' },
+    { key: 'scatter', label: 'VECTOR SCATTER' },
+    { key: 'bar', label: 'NODE VOLUME' },
   ];
 
   chartDefs.forEach(cd => {
@@ -883,22 +920,20 @@ function renderResults(d) {
     </div>`;
   });
 
-  // Centroids
   const ct = document.getElementById('centroidTable');
   const features = d.features;
-  let html = '<thead><tr><th>Cluster</th>';
+  let html = '<thead><tr><th>Node ID</th>';
   features.forEach(f => { html += `<th>${f}</th>`; });
   html += '</tr></thead><tbody>';
   for (let i = 0; i < d.selected_k; i++) {
     const c = d.centroids[i];
-    html += `<tr><td style="color:${COLORS[i % COLORS.length]}">C${i}</td>`;
+    html += `<tr><td style="color:${COLORS[i % COLORS.length]}; font-weight:700;">N${i}</td>`;
     features.forEach(f => { html += `<td>${c[f]}</td>`; });
     html += '</tr>';
   }
   html += '</tbody>';
   ct.innerHTML = html;
 
-  // Data preview
   const pt = document.getElementById('previewTable');
   if (d.sample && d.sample.length > 0) {
     const cols = Object.keys(d.sample[0]);
@@ -910,7 +945,7 @@ function renderResults(d) {
       cols.forEach(c => {
         const isCluster = c === 'Cluster';
         const ci = isCluster ? parseInt(row[c]) : -1;
-        const style = isCluster ? `style="color:${COLORS[ci % COLORS.length]}"` : '';
+        const style = isCluster ? `style="color:${COLORS[ci % COLORS.length]}; font-weight:700;"` : '';
         ph += `<td ${style}>${row[c]}</td>`;
       });
       ph += '</tr>';
@@ -919,11 +954,14 @@ function renderResults(d) {
     pt.innerHTML = ph;
   }
 
-  // Dropped columns note
+  const oldNote = document.getElementById('droppedColsNote');
+  if (oldNote) oldNote.remove();
+
   if (d.dropped_cols && d.dropped_cols.length > 0) {
     const note = document.createElement('p');
-    note.style.cssText = 'font-size:11px;color:var(--muted);padding:8px 16px 12px;font-family:var(--mono)';
-    note.textContent = `ℹ Non-numeric columns excluded: ${d.dropped_cols.join(', ')}`;
+    note.id = 'droppedColsNote';
+    note.style.cssText = 'font-size:11px;color:var(--text-muted);padding:12px 20px;font-family:var(--mono); border-top:1px solid var(--border)';
+    note.textContent = `Log: Non-numeric strings excluded from computation: ${d.dropped_cols.join(', ')}`;
     document.getElementById('centroidPanel').appendChild(note);
   }
 }
