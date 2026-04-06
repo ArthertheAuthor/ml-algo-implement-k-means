@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KMeans Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810;
+    --surface: #0f0f1e;
+    --surface2: #161628;
+    --border: #1e1e3a;
+    --accent: #4ECDC4;
+    --accent2: #FF6B6B;
+    --accent3: #96CEB4;
+    --text: #e0e0f0;
+    --muted: #6b6b8a;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(78,205,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,205,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 32px 0 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: #080810;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .header-text p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Layout */
+  .main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    padding: 24px 0 48px;
+  }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-header .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .panel-header span {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .panel-body {
+    padding: 18px;
+  }
+
+  /* Upload area */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: var(--surface2);
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(78,205,196,0.04);
+  }
+
+  .upload-zone input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .upload-zone p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .upload-zone strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .file-name {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent3);
+    display: none;
+  }
+
+  /* Form controls */
+  .form-group {
+    margin-top: 16px;
+  }
+
+  .form-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+  }
+
+  .form-label .val {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  input[type=range] {
+    width: 100%;
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(78,205,196,0.4);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label {
+    font-size: 12.5px;
+    color: var(--text);
+  }
+
+  .toggle-label small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .slider-track {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .slider-track::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #555;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: 0.2s;
+  }
+
+  .toggle input:checked + .slider-track { background: rgba(78,205,196,0.3); }
+  .toggle input:checked + .slider-track::before {
+    background: var(--accent);
+    transform: translateX(16px);
+  }
+
+  /* Analyze button */
+  .btn-analyze {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent), #3ab5ad);
+    color: #080810;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-analyze:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(78,205,196,0.3);
+  }
+
+  .btn-analyze:active { transform: translateY(0); }
+  .btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Right panel */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* State: empty */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+  }
+
+  .empty-state .glyph {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .empty-state p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Loading */
+  .loader {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader p {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .stat-card .stat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .stat-card .stat-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 4px;
+    line-height: 1;
+  }
+
+  .stat-card .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Charts grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .chart-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  .chart-label {
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chart-card img {
+    width: 100%;
+    display: block;
+    background: #0f0f1a;
+  }
+
+  /* Cluster pills */
+  .cluster-sizes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+
+  .cluster-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .cluster-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Centroid table */
+  .centroid-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .centroid-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .centroid-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(30,30,58,0.5);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .centroid-table tr:last-child td { border-bottom: none; }
+  .centroid-table td:first-child { color: var(--accent); }
+
+  /* Data preview table */
+  .preview-wrap {
+    overflow-x: auto;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .preview-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    position: sticky;
+    top: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .preview-table td {
+    padding: 5px 12px;
+    border-bottom: 1px solid rgba(30,30,58,0.4);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .preview-table tr:last-child td { border-bottom: none; }
+
+  .preview-table td.cluster-cell {
+    font-weight: 700;
+  }
+
+  /* Error */
+  .error-box {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    line-height: 1.5;
+    display: none;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">K∑</div>
+      <div class="header-text">
+        <h1>KMeans Studio</h1>
+        <p>Upload your dataset · Cluster · Visualize · Analyze</p>
+      </div>
+      <div class="badge">BETA v1.0</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="main">
+
+    <!-- LEFT: Controls -->
+    <div class="left-col">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="dot"></div>
+          <span>Dataset</span>
+        </div>
+        <div class="panel-body">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls"/>
+            <span class="upload-icon">📂</span>
+            <p><strong>Drop your file here</strong><br>or click to browse<br><br>CSV · XLSX · XLS</p>
+            <div class="file-name" id="fileName"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-header">
+          <div class="dot" style="background:var(--accent2)"></div>
+          <span>Parameters</span>
+        </div>
+        <div class="panel-body">
+
+          <div id="autoKSection">
+            <div class="toggle-row">
+              <div class="toggle-label">
+                Auto-select k
+                <small>Best silhouette score</small>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="autoK"/>
+                <span class="slider-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" id="kSliderGroup">
+            <div class="form-label">
+              Number of Clusters (k)
+              <span class="val" id="kVal">3</span>
+            </div>
+            <input type="range" id="kSlider" min="2" max="10" value="3"/>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              Max k to evaluate
+              <span class="val" id="maxKVal">8</span>
+            </div>
+            <input type="range" id="maxKSlider" min="3" max="15" value="8"/>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="toggle-row">
+              <div class="toggle-label">
+                Standardize features
+                <small>Zero mean, unit variance</small>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="scaleToggle" checked/>
+                <span class="slider-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="error-box" id="errorBox"></div>
+
+          <button class="btn-analyze" id="analyzeBtn" disabled>
+            ▶ &nbsp;Run Clustering
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="right-col" id="rightCol">
+
+      <div class="panel" id="emptyPanel">
+        <div class="empty-state">
+          <div class="glyph">⬡</div>
+          <p>Upload a CSV or Excel file<br>and click <strong style="color:var(--accent)">Run Clustering</strong><br>to see results here.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="loaderPanel" style="display:none">
+        <div class="loader" style="display:flex">
+          <div class="spinner"></div>
+          <p>CLUSTERING YOUR DATA...</p>
+        </div>
+      </div>
+
+      <!-- Results (hidden until done) -->
+      <div id="resultsContainer" style="display:none">
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Cluster pills -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="dot" style="background:var(--accent3)"></div>
+            <span>Cluster Distribution</span>
+          </div>
+          <div class="cluster-sizes" id="clusterSizes"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid" id="chartsGrid"></div>
+
+        <!-- Centroids table -->
+        <div class="panel" id="centroidPanel">
+          <div class="panel-header">
+            <div class="dot" style="background:#FFEAA7"></div>
+            <span>Cluster Centroids (Original Scale)</span>
+          </div>
+          <div class="panel-body" style="padding:0; overflow-x:auto">
+            <table class="centroid-table" id="centroidTable"></table>
+          </div>
+        </div>
+
+        <!-- Data preview -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="dot" style="background:#DDA0DD"></div>
+            <span>Data Preview (first 20 rows)</span>
+          </div>
+          <div class="preview-wrap">
+            <table class="preview-table" id="previewTable"></table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9'];
+
+const API = 'http://localhost:5050';
+
+// UI refs
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+const fileName = document.getElementById('fileName');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const kSlider = document.getElementById('kSlider');
+const kVal = document.getElementById('kVal');
+const maxKSlider = document.getElementById('maxKSlider');
+const maxKVal = document.getElementById('maxKVal');
+const autoK = document.getElementById('autoK');
+const kSliderGroup = document.getElementById('kSliderGroup');
+const errorBox = document.getElementById('errorBox');
+
+let selectedFile = null;
+
+// Drag drop
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+
+function handleFile(f) {
+  selectedFile = f;
+  fileName.textContent = '📄 ' + f.name;
+  fileName.style.display = 'block';
+  analyzeBtn.disabled = false;
+  hideError();
+}
+
+kSlider.addEventListener('input', () => { kVal.textContent = kSlider.value; });
+maxKSlider.addEventListener('input', () => {
+  maxKVal.textContent = maxKSlider.value;
+  kSlider.max = Math.max(2, parseInt(maxKSlider.value) - 1);
+});
+
+autoK.addEventListener('change', () => {
+  kSliderGroup.style.opacity = autoK.checked ? '0.35' : '1';
+  kSliderGroup.style.pointerEvents = autoK.checked ? 'none' : 'auto';
+});
+
+analyzeBtn.addEventListener('click', runAnalysis);
+
+function showError(msg) {
+  errorBox.textContent = '⚠ ' + msg;
+  errorBox.style.display = 'block';
+}
+function hideError() { errorBox.style.display = 'none'; }
+
+function showLoader() {
+  document.getElementById('emptyPanel').style.display = 'none';
+  document.getElementById('loaderPanel').style.display = 'block';
+  document.getElementById('resultsContainer').style.display = 'none';
+}
+
+function showResults() {
+  document.getElementById('loaderPanel').style.display = 'none';
+  document.getElementById('resultsContainer').style.display = 'contents';
+}
+
+async function runAnalysis() {
+  if (!selectedFile) return;
+  hideError();
+  showLoader();
+  analyzeBtn.disabled = true;
+
+  const fd = new FormData();
+  fd.append('file', selectedFile);
+  fd.append('k', kSlider.value);
+  fd.append('auto_k', autoK.checked ? 'true' : 'false');
+  fd.append('scale', document.getElementById('scaleToggle').checked ? 'true' : 'false');
+  fd.append('max_k', maxKSlider.value);
+
+  try {
+    const resp = await fetch(`${API}/analyze`, { method: 'POST', body: fd });
+    const data = await resp.json();
+
+    if (data.error) {
+      document.getElementById('loaderPanel').style.display = 'none';
+      document.getElementById('emptyPanel').style.display = 'block';
+      showError(data.error);
+      analyzeBtn.disabled = false;
+      return;
+    }
+
+    renderResults(data);
+    showResults();
+  } catch(e) {
+    document.getElementById('loaderPanel').style.display = 'none';
+    document.getElementById('emptyPanel').style.display = 'block';
+    showError('Could not connect to backend. Make sure app.py is running on port 5050.');
+  }
+  analyzeBtn.disabled = false;
+}
+
+function renderResults(d) {
+  // Stats
+  const statsGrid = document.getElementById('statsGrid');
+  statsGrid.innerHTML = '';
+  const stats = [
+    { label: 'Clusters', value: d.selected_k, sub: 'k selected' },
+    { label: 'Rows', value: d.rows, sub: 'data points' },
+    { label: 'Silhouette', value: d.silhouette_score, sub: 'higher = better' },
+    { label: 'Inertia', value: d.inertia > 999 ? d.inertia.toExponential(2) : d.inertia, sub: 'within-cluster SS' },
+  ];
+  stats.forEach(s => {
+    statsGrid.innerHTML += `<div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>`;
+  });
+
+  // Cluster pills
+  const cs = document.getElementById('clusterSizes');
+  cs.innerHTML = '';
+  for (let i = 0; i < d.selected_k; i++) {
+    const count = d.cluster_sizes[i] || 0;
+    const pct = ((count / d.rows) * 100).toFixed(1);
+    cs.innerHTML += `<div class="cluster-pill">
+      <div class="dot" style="background:${COLORS[i % COLORS.length]}"></div>
+      Cluster ${i}: <strong>${count}</strong> <span style="color:var(--muted)">(${pct}%)</span>
+    </div>`;
+  }
+
+  // Charts
+  const cg = document.getElementById('chartsGrid');
+  cg.innerHTML = '';
+
+  const chartDefs = [
+    { key: 'elbow', label: 'ELBOW METHOD' },
+    { key: 'silhouette', label: 'SILHOUETTE SCORE' },
+    { key: 'scatter', label: 'CLUSTER SCATTER PLOT' },
+    { key: 'bar', label: 'CLUSTER SIZES' },
+  ];
+
+  chartDefs.forEach(cd => {
+    if (!d.images[cd.key]) return;
+    const wide = cd.key === 'scatter' ? ' wide' : '';
+    cg.innerHTML += `<div class="chart-card${wide}">
+      <div class="chart-label">${cd.label}</div>
+      <img src="data:image/png;base64,${d.images[cd.key]}" alt="${cd.label}"/>
+    </div>`;
+  });
+
+  // Centroids
+  const ct = document.getElementById('centroidTable');
+  const features = d.features;
+  let html = '<thead><tr><th>Cluster</th>';
+  features.forEach(f => { html += `<th>${f}</th>`; });
+  html += '</tr></thead><tbody>';
+  for (let i = 0; i < d.selected_k; i++) {
+    const c = d.centroids[i];
+    html += `<tr><td style="color:${COLORS[i % COLORS.length]}">C${i}</td>`;
+    features.forEach(f => { html += `<td>${c[f]}</td>`; });
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  ct.innerHTML = html;
+
+  // Data preview
+  const pt = document.getElementById('previewTable');
+  if (d.sample && d.sample.length > 0) {
+    const cols = Object.keys(d.sample[0]);
+    let ph = '<thead><tr>';
+    cols.forEach(c => { ph += `<th>${c}</th>`; });
+    ph += '</tr></thead><tbody>';
+    d.sample.forEach(row => {
+      ph += '<tr>';
+      cols.forEach(c => {
+        const isCluster = c === 'Cluster';
+        const ci = isCluster ? parseInt(row[c]) : -1;
+        const style = isCluster ? `style="color:${COLORS[ci % COLORS.length]}"` : '';
+        ph += `<td ${style}>${row[c]}</td>`;
+      });
+      ph += '</tr>';
+    });
+    ph += '</tbody>';
+    pt.innerHTML = ph;
+  }
+
+  // Dropped columns note
+  if (d.dropped_cols && d.dropped_cols.length > 0) {
+    const note = document.createElement('p');
+    note.style.cssText = 'font-size:11px;color:var(--muted);padding:8px 16px 12px;font-family:var(--mono)';
+    note.textContent = `ℹ Non-numeric columns excluded: ${d.dropped_cols.join(', ')}`;
+    document.getElementById('centroidPanel').appendChild(note);
+  }
+}
+</script>
+</body>
+</html>
